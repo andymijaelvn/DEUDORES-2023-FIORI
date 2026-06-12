@@ -1,0 +1,36 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form">
+  <Dialog title="Editar deudor" contentWidth="480px">
+    <content>
+      <f:SimpleForm editable="true" layout="ResponsiveGridLayout"
+                    labelSpanXL="5" labelSpanL="5" labelSpanM="5" columnsXL="1" columnsL="1">
+        <f:content>
+          <Label text="ID Registro"/>
+          <Input value="{editar>/ID_REGISTRO}" editable="false"/>
+          <Label text="Periodo (FISCPER)"/>
+          <Input value="{editar>/FISCPER}"/>
+          <Label text="Sociedad (COMP_CODE)"/>
+          <Input value="{editar>/COMP_CODE}"/>
+          <Label text="Deudor (DEBITOR)"/>
+          <Input value="{editar>/DEBITOR}"/>
+          <Label text="Cuenta (GL_ACCOUNT)"/>
+          <Input value="{editar>/GL_ACCOUNT}"/>
+          <Label text="Debe LC (DEBIT_LC)"/>
+          <Input value="{editar>/DEBIT_LC}"/>
+          <Label text="Haber LC (CREDIT_LC)"/>
+          <Input value="{editar>/CREDIT_LC}"/>
+          <Label text="Estado (ESTADO_REPLICA)"/>
+          <Input value="{editar>/ESTADO_REPLICA}"/>
+        </f:content>
+      </f:SimpleForm>
+    </content>
+    <beginButton>
+      <Button text="Guardar" type="Emphasized" press="onConfirmarEditar"/>
+    </beginButton>
+    <endButton>
+      <Button text="Cancelar" press="onCancelarEditar"/>
+    </endButton>
+  </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,84 @@
+<mvc:View
+    controllerName="deudoresapp.deudorescpi.controller.App"
+    displayBlock="true"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:u="sap.ui.unified">
+
+    <App id="app">
+        <pages>
+            <Page id="page" title="Deudores 2023 - API Management directo">
+                <content>
+                    <VBox class="sapUiSmallMargin" width="100%">
+
+                        <Toolbar>
+                            <Button
+                                text="Listar directo"
+                                icon="sap-icon://refresh"
+                                type="Emphasized"
+                                press=".onListarDirecto"/>
+
+                            <u:FileUploader
+                                id="fuCsv"
+                                name="csvUploader"
+                                buttonText="Seleccionar CSV"
+                                placeholder="Selecciona archivo .csv"
+                                fileType="csv"
+                                change=".onFileChange"
+                                width="280px"/>
+
+                            <Button
+                                text="Importar CSV"
+                                icon="sap-icon://upload"
+                                type="Accept"
+                                press=".onImportarCsv"
+                                enabled="{= !${/importing} }"/>
+
+                            <Text text="{/mensaje}"/>
+                        </Toolbar>
+
+                        <Table
+                            id="tblDeudores"
+                            items="{/deudores}"
+                            growing="true"
+                            growingScrollToLoad="true">
+
+                            <headerToolbar>
+                                <Toolbar>
+                                    <Title text="Deudores cargados"/>
+                                    <ToolbarSpacer/>
+                                    <Text text="{= ${/deudores}.length + ' registros' }"/>
+                                </Toolbar>
+                            </headerToolbar>
+
+                            <columns>
+                                <Column><Text text="ID"/></Column>
+                                <Column><Text text="Sociedad"/></Column>
+                                <Column><Text text="Deudor"/></Column>
+                                <Column><Text text="Cuenta"/></Column>
+                                <Column><Text text="Debe LC"/></Column>
+                                <Column><Text text="Origen"/></Column>
+                                <Column><Text text="Estado"/></Column>
+                            </columns>
+
+                            <items>
+                                <ColumnListItem>
+                                    <cells>
+                                        <Text text="{ID_REGISTRO}"/>
+                                        <Text text="{COMP_CODE}"/>
+                                        <Text text="{DEBITOR}"/>
+                                        <Text text="{GL_ACCOUNT}"/>
+                                        <Text text="{DEBIT_LC}"/>
+                                        <Text text="{ORIGEN}"/>
+                                        <Text text="{ESTADO_REPLICA}"/>
+                                    </cells>
+                                </ColumnListItem>
+                            </items>
+                        </Table>
+
+                    </VBox>
+                </content>
+            </Page>
+        </pages>
+    </App>
+</mvc:View>

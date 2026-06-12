@@ -1,0 +1,401 @@
+<mvc:View
+    controllerName="deudoresapp.deudorescpi.controller.Main"
+    displayBlock="true"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:u="sap.ui.unified">
+
+    <Page
+        id="page"
+        title="Deudores 2023 - API Management directo"
+        busy="{ui>/busy}"
+        busyIndicatorDelay="0">
+
+        <content>
+            <VBox class="sapUiMediumMargin" width="auto">
+
+                <!-- ===================================================== -->
+                <!-- CABECERA PRINCIPAL -->
+                <!-- ===================================================== -->
+                <Panel
+                    width="auto"
+                    backgroundDesign="Solid">
+
+                    <headerToolbar>
+                        <OverflowToolbar>
+                            <Title text="Demo Deudores" level="H2"/>
+                            <ToolbarSpacer/>
+
+                            <Button
+                                text="Listar"
+                                icon="sap-icon://refresh"
+                                type="Emphasized"
+                                enabled="{= !${ui>/importando} }"
+                                press=".onListar"/>
+
+                            <Button
+                                text="Crear"
+                                icon="sap-icon://add"
+                                type="Accept"
+                                enabled="{= !${ui>/importando} }"
+                                press=".onAbrirCrear"/>
+
+                            <Button
+                                text="Editar"
+                                icon="sap-icon://edit"
+                                enabled="{= !${ui>/importando} }"
+                                press=".onAbrirEditar"/>
+                        </OverflowToolbar>
+                    </headerToolbar>
+
+                    <content>
+                        <MessageStrip
+                            text="Arquitectura activa: Fiori → API Management → Cloud Connector → MiniSAP SOAP/RFC. Sin iFlow para Listar, Crear e Importar CSV."
+                            type="Information"
+                            showIcon="true"
+                            class="sapUiSmallMargin"/>
+                    </content>
+                </Panel>
+
+                <!-- ===================================================== -->
+                <!-- TARJETAS KPI -->
+                <!-- ===================================================== -->
+                <FlexBox
+                    wrap="Wrap"
+                    alignItems="Stretch"
+                    class="sapUiSmallMarginTop">
+
+                    <GenericTile
+                        header="Registros"
+                        subheader="Total listado"
+                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                        <TileContent>
+                            <NumericContent
+                                icon="sap-icon://table-view"
+                                value="{deudores>/resumen/total}"
+                                valueColor="Good"/>
+                        </TileContent>
+                    </GenericTile>
+
+                    <GenericTile
+                        header="Debe LC"
+                        subheader="Total débito"
+                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                        <TileContent>
+                            <NumericContent
+                                icon="sap-icon://money-bills"
+                                value="{deudores>/resumen/totalDebe}"
+                                scale="PEN"
+                                valueColor="Critical"/>
+                        </TileContent>
+                    </GenericTile>
+
+                    <GenericTile
+                        header="Crédito LC"
+                        subheader="Total crédito"
+                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                        <TileContent>
+                            <NumericContent
+                                icon="sap-icon://payment-approval"
+                                value="{deudores>/resumen/totalCredito}"
+                                scale="PEN"
+                                valueColor="Good"/>
+                        </TileContent>
+                    </GenericTile>
+
+                    <GenericTile
+                        header="Saldo"
+                        subheader="Debe - Crédito"
+                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                        <TileContent>
+                            <NumericContent
+                                icon="sap-icon://line-chart"
+                                value="{deudores>/resumen/saldo}"
+                                scale="PEN"
+                                valueColor="Neutral"/>
+                        </TileContent>
+                    </GenericTile>
+
+                    <GenericTile
+                        header="Importados"
+                        subheader="Origen CSV"
+                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                        <TileContent>
+                            <NumericContent
+                                icon="sap-icon://upload"
+                                value="{deudores>/resumen/importados}"
+                                valueColor="Good"/>
+                        </TileContent>
+                    </GenericTile>
+
+                    <GenericTile
+                        header="Activos"
+                        subheader="Registros activos"
+                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                        <TileContent>
+                            <NumericContent
+                                icon="sap-icon://accept"
+                                value="{deudores>/resumen/activos}"
+                                valueColor="Good"/>
+                        </TileContent>
+                    </GenericTile>
+
+                </FlexBox>
+
+                <!-- ===================================================== -->
+                <!-- RESUMEN VISUAL DE MONTOS -->
+                <!-- ===================================================== -->
+                <Panel
+                    headerText="Resumen visual de montos"
+                    width="auto"
+                    class="sapUiSmallMarginTop"
+                    backgroundDesign="Solid"
+                    expandable="true"
+                    expanded="false">
+
+                    <VBox class="sapUiSmallMargin">
+
+                        <Label text="Participación de Debe LC"/>
+                        <ProgressIndicator
+                            percentValue="{deudores>/resumen/porcentajeDebe}"
+                            displayValue="{deudores>/resumen/textoDebe}"
+                            state="Warning"
+                            width="100%"/>
+
+                        <Label text="Participación de Crédito LC" class="sapUiSmallMarginTop"/>
+                        <ProgressIndicator
+                            percentValue="{deudores>/resumen/porcentajeCredito}"
+                            displayValue="{deudores>/resumen/textoCredito}"
+                            state="Success"
+                            width="100%"/>
+
+                    </VBox>
+                </Panel>
+
+                <!-- ===================================================== -->
+                <!-- CARGA CSV -->
+                <!-- ===================================================== -->
+                <Panel
+                    headerText="Carga CSV"
+                    width="auto"
+                    class="sapUiSmallMarginTop"
+                    backgroundDesign="Solid">
+
+                    <VBox class="sapUiSmallMargin">
+
+                        <HBox
+                            alignItems="Center"
+                            wrap="Wrap">
+
+                            <u:FileUploader
+                                id="fuCsv"
+                                buttonText="Seleccionar CSV"
+                                placeholder="Archivo CSV"
+                                fileType="csv"
+                                change=".onFileChange"
+                                enabled="{= !${ui>/importando} }"
+                                width="280px"
+                                class="sapUiTinyMarginEnd"/>
+
+                            <Button
+                                text="Importar CSV"
+                                icon="sap-icon://upload"
+                                type="Accept"
+                                enabled="{= !${ui>/importando} }"
+                                press=".onImportarCsv"
+                                class="sapUiTinyMarginEnd"/>
+
+                            <Text text="{ui>/archivoNombre}"/>
+                        </HBox>
+
+                        <ProgressIndicator
+                            visible="{ui>/importando}"
+                            percentValue="{ui>/porcentaje}"
+                            displayValue="{ui>/textoProgreso}"
+                            state="Information"
+                            width="100%"
+                            class="sapUiSmallMarginTop"/>
+
+                        <ObjectStatus
+                            text="{ui>/estado}"
+                            state="{= ${ui>/errores} > 0 ? 'Warning' : (${ui>/importando} ? 'Information' : 'Success') }"
+                            class="sapUiTinyMarginTop"/>
+
+                        <Text
+                            text="{ui>/tiempoTexto}"
+                            class="sapUiTinyMarginTop"/>
+
+                    </VBox>
+                </Panel>
+
+                <!-- ===================================================== -->
+                <!-- TABLA DE DEUDORES -->
+                <!-- ===================================================== -->
+                <Table
+                    id="tablaDeudores"
+                    mode="SingleSelectMaster"
+                    items="{deudores>/items}"
+                    width="100%"
+                    class="sapUiSmallMarginTop">
+
+                    <headerToolbar>
+                        <OverflowToolbar>
+                            <Title text="Deudores"/>
+                            <ToolbarSpacer/>
+
+                            <SearchField
+                                width="320px"
+                                placeholder="Buscar por ID, sociedad, deudor, cuenta, origen o estado..."
+                                liveChange=".onBuscarDeudores"
+                                search=".onBuscarDeudores"/>
+
+                            <ObjectStatus
+                                text="{= ${deudores>/paginacion/mostrados} + ' de ' + ${deudores>/paginacion/totalFiltrados} + ' registros mostrados' }"
+                                state="Information"/>
+                        </OverflowToolbar>
+                    </headerToolbar>
+
+                    <columns>
+                        <Column width="13rem">
+                            <Text text="ID"/>
+                        </Column>
+
+                        <Column width="6rem">
+                            <Text text="Sociedad"/>
+                        </Column>
+
+                        <Column width="9rem">
+                            <Text text="Deudor"/>
+                        </Column>
+
+                        <Column width="9rem">
+                            <Text text="Cuenta"/>
+                        </Column>
+
+                        <Column width="8rem" hAlign="End">
+                            <Text text="Debe LC"/>
+                        </Column>
+
+                        <Column width="8rem" hAlign="End">
+                            <Text text="Crédito LC"/>
+                        </Column>
+
+                        <Column width="8rem">
+                            <Text text="Origen"/>
+                        </Column>
+
+                        <Column width="10rem">
+                            <Text text="Estado"/>
+                        </Column>
+
+                        <Column width="7rem">
+                            <Text text="Activo"/>
+                        </Column>
+                    </columns>
+
+                    <items>
+                        <ColumnListItem type="Active">
+                            <cells>
+                                <Text text="{deudores>ID_REGISTRO}"/>
+                                <Text text="{deudores>COMP_CODE}"/>
+                                <Text text="{deudores>DEBITOR}"/>
+                                <Text text="{deudores>GL_ACCOUNT}"/>
+
+                                <ObjectNumber
+                                    number="{deudores>DEBIT_LC}"
+                                    unit="PEN"/>
+
+                                <ObjectNumber
+                                    number="{deudores>CREDIT_LC}"
+                                    unit="PEN"/>
+
+                                <ObjectStatus
+                                    text="{deudores>ORIGEN}"
+                                    state="{= ${deudores>ORIGEN} === 'CSV' ? 'Success' : 'Information' }"/>
+
+                                <ObjectStatus
+                                    text="{deudores>ESTADO_REPLICA}"
+                                    state="{= ${deudores>ESTADO_REPLICA} === 'IMPORTADO' ? 'Success' : (${deudores>ESTADO_REPLICA} === 'ERROR' ? 'Error' : 'Information') }"/>
+
+                                <ObjectStatus
+                                    text="{deudores>ACTIVO}"
+                                    state="{= ${deudores>ACTIVO} === 'X' ? 'Success' : 'Warning' }"/>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+
+                <!-- BOTÓN MOSTRAR 20 MÁS -->
+                <HBox
+                    justifyContent="Center"
+                    visible="{deudores>/paginacion/puedeMostrarMas}"
+                    class="sapUiSmallMarginTop">
+
+                    <Button
+                        text="{deudores>/paginacion/textoBoton}"
+                        icon="sap-icon://slim-arrow-down"
+                        type="Emphasized"
+                        press=".onMostrarMas"/>
+                </HBox>
+
+                <!-- ===================================================== -->
+                <!-- GRÁFICO DE BARRAS DIDÁCTICO ABAJO -->
+                <!-- ===================================================== -->
+                <Panel
+                    headerText="Gráfico de barras - Top 10 deudores por Debe LC"
+                    width="auto"
+                    class="sapUiSmallMarginTop"
+                    backgroundDesign="Solid"
+                    expandable="true"
+                    expanded="true">
+
+                    <VBox class="sapUiSmallMargin">
+
+                        <MessageStrip
+                            text="Este gráfico muestra los 10 deudores con mayor Debe LC. La barra más larga representa al mayor deudor y los demás se comparan de forma proporcional."
+                            type="Information"
+                            showIcon="true"
+                            class="sapUiTinyMarginBottom"/>
+
+                        <List
+                            items="{deudores>/topDeudores}"
+                            noDataText="No hay datos para mostrar. Presiona Listar.">
+
+                            <CustomListItem>
+                                <VBox class="sapUiSmallMargin">
+
+                                    <HBox
+                                        alignItems="Center"
+                                        justifyContent="SpaceBetween">
+
+                                        <VBox>
+                                            <ObjectIdentifier
+                                                title="{= 'Deudor: ' + ${deudores>DEBITOR} }"
+                                                text="{= 'Sociedad: ' + ${deudores>COMP_CODE} + ' | Saldo: ' + ${deudores>saldoTexto} + ' PEN' }"/>
+                                        </VBox>
+
+                                        <ObjectNumber
+                                            number="{deudores>totalDebeTexto}"
+                                            unit="PEN"
+                                            emphasized="true"/>
+                                    </HBox>
+
+                                    <ProgressIndicator
+                                        percentValue="{deudores>porcentaje}"
+                                        displayValue="{= ${deudores>porcentaje} + '% del mayor deudor' }"
+                                        state="Warning"
+                                        width="100%"
+                                        class="sapUiTinyMarginTop"/>
+
+                                </VBox>
+                            </CustomListItem>
+
+                        </List>
+
+                    </VBox>
+                </Panel>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

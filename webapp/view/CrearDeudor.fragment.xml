@@ -1,0 +1,26 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form">
+  <Dialog id="dlgCrear" title="Crear Deudor" contentWidth="420px">
+    <content>
+      <f:SimpleForm layout="ResponsiveGridLayout" editable="true">
+        <Label text="ID Registro"/>      <Input value="{nuevo>/IV_ID_REGISTRO}"/>
+        <Label text="Periodo Fiscal"/>   <Input value="{nuevo>/IV_FISCPER}"/>
+        <Label text="Sociedad"/>         <Input value="{nuevo>/IV_COMP_CODE}"/>
+        <Label text="Deudor"/>           <Input value="{nuevo>/IV_DEBITOR}"/>
+        <Label text="Cuenta Mayor"/>     <Input value="{nuevo>/IV_GL_ACCOUNT}"/>
+        <Label text="Fecha Documento"/>  <Input value="{nuevo>/IV_DOC_DATE}" placeholder="2026-06-02"/>
+        <Label text="Vencimiento"/>      <Input value="{nuevo>/IV_NETDUEDATE}" placeholder="2026-07-02"/>
+        <Label text="Debe (LC)"/>        <Input value="{nuevo>/IV_DEBIT_LC}"/>
+        <Label text="Haber (LC)"/>       <Input value="{nuevo>/IV_CREDIT_LC}"/>
+      </f:SimpleForm>
+    </content>
+    <beginButton>
+      <Button text="Crear" type="Emphasized" press="onConfirmarCrear"/>
+    </beginButton>
+    <endButton>
+      <Button text="Cancelar" press="onCancelarCrear"/>
+    </endButton>
+  </Dialog>
+</core:FragmentDefinition>

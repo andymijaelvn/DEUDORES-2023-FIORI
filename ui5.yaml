@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://sap.github.io/ui5-tooling/schema/ui5.yaml.json
+
+specVersion: "4.0"
+metadata:
+  name: deudoresapp.deudorescpi
+type: application
+
+server:
+  customMiddleware:
+    - name: fiori-tools-proxy
+      afterMiddleware: compression
+      configuration:
+        ignoreCertErrors: false
+        backend:
+          # Ruta antigua hacia CPI directo. La dejamos por si Crear/Editar viejo aún existe.
+          - path: /backend
+            pathPrefix: /http
+            url: https://87c5296etrial.it-cpitrial05-rt.cfapps.us10-001.hana.ondemand.com
+            destination: CPI_DEUDORES
+
+          # API Management directo a MiniSAP - LISTAR sin iFlow
+          - path: /apim-listar-direct
+            pathPrefix: /87c5296etrial/10/v1/deudores-directo
+            url: https://87c5296etrial-trial.integrationsuitetrial-apim.us10.hana.ondemand.com
+
+          # API Management directo a MiniSAP - CREAR / IMPORTAR sin iFlow
+          - path: /apim-crear-direct
+            pathPrefix: /87c5296etrial/10/v1/deudores-crear-direct
+            url: https://87c5296etrial-trial.integrationsuitetrial-apim.us10.hana.ondemand.com
+
+        ui5:
+          path:
+            - /resources
+            - /test-resources
+          url: https://ui5.sap.com
+
+    - name: fiori-tools-appreload
+      afterMiddleware: compression
+      configuration:
+        port: 35729
+        path: webapp
+        delay: 300
+
+    - name: fiori-tools-preview
+      afterMiddleware: fiori-tools-appreload
+      configuration:
+        flp:
+          theme: sap_horizon
